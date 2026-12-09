@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -145,10 +146,23 @@ func (c *Client) Delete(ctx context.Context, path string) error {
 	return nil
 }
 
+// NotFoundError is returned when the Graph API responds with 404 Not Found.
+type NotFoundError struct {
+	Message string
+}
+
+func (e *NotFoundError) Error() string {
+	return e.Message
+}
+
 // IsNotFound returns true if the error corresponds to a 404 Not Found response.
 func IsNotFound(err error) bool {
 	if err == nil {
 		return false
+	}
+	var nfe *NotFoundError
+	if errors.As(err, &nfe) {
+		return true
 	}
 	return containsStatusCode(err.Error(), "404")
 }
