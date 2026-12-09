@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"os"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/function"
@@ -97,9 +98,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 		return
 	}
 
-	tenantID := resolveValue(config.TenantID, "INTUNE_TENANT_ID")
-	clientID := resolveValue(config.ClientID, "INTUNE_CLIENT_ID")
-	clientSecret := resolveValue(config.ClientSecret, "INTUNE_CLIENT_SECRET")
+	tenantID := strings.TrimSpace(resolveValue(config.TenantID, "INTUNE_TENANT_ID"))
+	clientID := strings.TrimSpace(resolveValue(config.ClientID, "INTUNE_CLIENT_ID"))
+	clientSecret := strings.TrimSpace(resolveValue(config.ClientSecret, "INTUNE_CLIENT_SECRET"))
 
 	if tenantID == "" {
 		resp.Diagnostics.AddError("Missing tenant_id", "tenant_id must be set in the provider block or via INTUNE_TENANT_ID.")
