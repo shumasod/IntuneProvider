@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -14,6 +15,7 @@ import (
 )
 
 var _ resource.Resource = &WindowsAutopilotProfileResource{}
+var _ resource.ResourceWithImportState = &WindowsAutopilotProfileResource{}
 
 // WindowsAutopilotProfileResource manages Windows Autopilot deployment profiles in Intune.
 type WindowsAutopilotProfileResource struct {
@@ -240,4 +242,15 @@ func (r *WindowsAutopilotProfileResource) fromGraph(result *graphWindowsAutopilo
 	data.HidePrivacySettings = types.BoolValue(result.OutOfBoxExperience.HidePrivacySettings)
 	data.HideEULA = types.BoolValue(result.OutOfBoxExperience.HideEULA)
 	data.HideChangeAccountOpts = types.BoolValue(result.OutOfBoxExperience.HideChangeAccountOptions)
+}
+
+func (r *WindowsAutopilotProfileResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	if !guidRe.MatchString(req.ID) {
+		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected a valid GUID, got: %q", req.ID))
+		return
+	}
+	var state WindowsAutopilotProfileModel
+	state.ID = types.StringValue(req.ID)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
