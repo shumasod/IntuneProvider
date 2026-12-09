@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -14,6 +15,7 @@ import (
 )
 
 var _ resource.Resource = &ConfigProfileAssignmentResource{}
+var _ resource.ResourceWithImportState = &ConfigProfileAssignmentResource{}
 
 // ConfigProfileAssignmentResource manages assignments between Intune config profiles and groups.
 type ConfigProfileAssignmentResource struct {
@@ -160,4 +162,23 @@ func (r *ConfigProfileAssignmentResource) Delete(ctx context.Context, req resour
 	if err := r.client.Delete(ctx, path); err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete Assignment Error", err.Error())
 	}
+}
+
+func (r *ConfigProfileAssignmentResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	parts := strings.SplitN(req.ID, "/", 2)
+	if len(parts) != 2 {
+		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected format {profile_id}/{assignment_id}, got: %q", req.ID))
+		return
+	}
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	for _, part := range parts {
+		if !guidRe.MatchString(part) {
+			resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Each part must be a valid GUID, got: %q", part))
+			return
+		}
+	}
+	var state ConfigProfileAssignmentModel
+	state.ID = types.StringValue(req.ID)
+	state.ProfileID = types.StringValue(parts[0])
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
