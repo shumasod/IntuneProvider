@@ -193,6 +193,15 @@ func (r *DeviceCompliancePolicyResource) Create(ctx context.Context, req resourc
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	oDataType := plan.ODataType.ValueString()
+	if oDataType != "" && len(oDataType) < 18 {
+		resp.Diagnostics.AddError("Invalid odata_type", "odata_type must start with '#microsoft.graph.'")
+		return
+	}
+	if oDataType != "" && oDataType[:18] != "#microsoft.graph." {
+		resp.Diagnostics.AddError("Invalid odata_type", fmt.Sprintf("odata_type must start with '#microsoft.graph.', got: %q", oDataType))
+		return
+	}
 
 	payload := r.buildPayload(plan)
 
