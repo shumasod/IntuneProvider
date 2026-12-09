@@ -133,6 +133,14 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if q := data.QualityUpdatesDeferralPeriod.ValueInt64(); q < 0 || q > 365 {
+		resp.Diagnostics.AddError("Invalid quality_updates_deferral_period_days", fmt.Sprintf("Must be between 0 and 365, got %d", q))
+		return
+	}
+	if f := data.FeatureUpdatesDeferralPeriod.ValueInt64(); f < 0 || f > 365 {
+		resp.Diagnostics.AddError("Invalid feature_updates_deferral_period_days", fmt.Sprintf("Must be between 0 and 365, got %d", f))
+		return
+	}
 
 	payload := r.toGraph(&data)
 	var result graphWindowsUpdateRing
