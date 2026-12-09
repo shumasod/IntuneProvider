@@ -342,7 +342,11 @@ func (r *DeviceCompliancePolicyResource) applyScheduledActions(ctx context.Conte
 				config.ActionType = v.ValueString()
 			}
 			if v, ok := attrs["grace_period_hours"].(types.Int64); ok {
-				config.GracePeriodHours = int(v.ValueInt64())
+				gph := v.ValueInt64()
+				if gph < 0 {
+					return fmt.Errorf("grace_period_hours must be non-negative, got %d", gph)
+				}
+				config.GracePeriodHours = int(gph)
 			}
 			actionConfigs = append(actionConfigs, config)
 		}
