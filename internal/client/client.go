@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
@@ -87,9 +88,28 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return nil, 0, fmt.Errorf("HTTP request failed: %w", err)
+	var resp *http.Response
+	for attempt := 0; attempt < 3; attempt++ {
+		var reqErr error
+		resp, reqErr = c.httpClient.Do(req)
+		if reqErr != nil {
+			return nil, 0, fmt.Errorf("HTTP request failed: %w", reqErr)
+		}
+		if resp.StatusCode != http.StatusTooManyRequests {
+			break
+		}
+		retryAfter := 1
+		if ra := resp.Header.Get("Retry-After"); ra != "" {
+			if n, err2 := strconv.Atoi(ra); err2 == nil && n > 0 {
+				retryAfter = n
+			}
+		}
+		resp.Body.Close()
+		select {
+		case <-ctx.Done():
+			return nil, 0, ctx.Err()
+		case <-time.After(time.Duration(retryAfter) * time.Second):
+		}
 	}
 	defer resp.Body.Close()
 
