@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -14,6 +15,7 @@ import (
 )
 
 var _ resource.Resource = &WindowsUpdateRingResource{}
+var _ resource.ResourceWithImportState = &WindowsUpdateRingResource{}
 
 // WindowsUpdateRingResource manages Windows Update for Business rings in Intune.
 type WindowsUpdateRingResource struct {
@@ -219,4 +221,15 @@ func (r *WindowsUpdateRingResource) fromGraph(result *graphWindowsUpdateRing, da
 	data.BusinessReadyUpdatesOnly = types.StringValue(result.BusinessReadyUpdatesOnly)
 	data.MicrosoftUpdateServiceAllowed = types.BoolValue(result.MicrosoftUpdateServiceAllowed)
 	data.DriverUpdatesDisabled = types.BoolValue(result.DriverUpdatesDisabled)
+}
+
+func (r *WindowsUpdateRingResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	if !guidRe.MatchString(req.ID) {
+		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected a valid GUID, got: %q", req.ID))
+		return
+	}
+	var state WindowsUpdateRingModel
+	state.ID = types.StringValue(req.ID)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
