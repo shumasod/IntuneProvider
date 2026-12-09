@@ -272,6 +272,10 @@ func (r *AppProtectionPolicyIOSResource) Create(ctx context.Context, req resourc
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if v := plan.MinimumWarningOSVersion.ValueString(); len(v) > 20 {
+		resp.Diagnostics.AddError("minimum_warning_os_version too long", fmt.Sprintf("maximum length is 20 characters, got %d", len(v)))
+		return
+	}
 
 	payload := r.buildPayload(plan)
 
