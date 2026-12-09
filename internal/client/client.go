@@ -64,6 +64,9 @@ func (c *Client) getAccessToken(ctx context.Context) (string, error) {
 
 // doRequest executes an HTTP request against the Graph API with authentication.
 func (c *Client) doRequest(ctx context.Context, method, path string, body interface{}) ([]byte, int, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, 0, fmt.Errorf("request cancelled before execution: %w", err)
+	}
 	token, err := c.getAccessToken(ctx)
 	if err != nil {
 		return nil, 0, err
