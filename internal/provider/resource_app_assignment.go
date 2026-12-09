@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -14,6 +15,7 @@ import (
 )
 
 var _ resource.Resource = &AppAssignmentResource{}
+var _ resource.ResourceWithImportState = &AppAssignmentResource{}
 
 // AppAssignmentResource manages app assignments in Intune (assigning apps to groups).
 type AppAssignmentResource struct {
@@ -159,4 +161,23 @@ func (r *AppAssignmentResource) Delete(ctx context.Context, req resource.DeleteR
 	if err := r.client.Delete(ctx, path); err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete App Assignment Error", err.Error())
 	}
+}
+
+func (r *AppAssignmentResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	parts := strings.SplitN(req.ID, "/", 2)
+	if len(parts) != 2 {
+		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected format {app_id}/{assignment_id}, got: %q", req.ID))
+		return
+	}
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	for _, part := range parts {
+		if !guidRe.MatchString(part) {
+			resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Each part must be a valid GUID, got: %q", part))
+			return
+		}
+	}
+	var state AppAssignmentModel
+	state.ID = types.StringValue(req.ID)
+	state.AppID = types.StringValue(parts[0])
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
