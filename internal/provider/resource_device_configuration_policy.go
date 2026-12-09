@@ -165,6 +165,10 @@ func (r *DeviceConfigurationPolicyResource) Create(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if len(plan.DisplayName.ValueString()) > 256 {
+		resp.Diagnostics.AddError("display_name too long", "display_name must be 256 characters or fewer.")
+		return
+	}
 
 	payload := graphDeviceConfigurationPolicy{
 		ODataType:   plan.ODataType.ValueString(),
