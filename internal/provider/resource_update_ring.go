@@ -134,6 +134,11 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	if data.FeatureUpdatesDeferralPeriod.ValueInt64() < 0 || data.FeatureUpdatesDeferralPeriod.ValueInt64() > 365 {
+		resp.Diagnostics.AddError("Invalid feature_updates_deferral_period_days", "feature_updates_deferral_period_days must be between 0 and 365.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsUpdateRing
 	if err := r.client.Post(ctx, "/deviceManagement/deviceConfigurations", payload, &result); err != nil {
