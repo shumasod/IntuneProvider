@@ -104,6 +104,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if tenantID == "" {
 		resp.Diagnostics.AddError("Missing tenant_id", "tenant_id must be set in the provider block or via INTUNE_TENANT_ID.")
 	}
+	if tenantID == "common" || tenantID == "organizations" || tenantID == "consumers" {
+		resp.Diagnostics.AddError("Invalid tenant_id", "tenant_id must be a real Azure AD tenant GUID, not a multi-tenant endpoint (common/organizations/consumers).")
+	}
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
 	}
