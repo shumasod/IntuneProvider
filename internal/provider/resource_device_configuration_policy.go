@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -164,6 +165,16 @@ func (r *DeviceConfigurationPolicyResource) Create(ctx context.Context, req reso
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	assignGUIDRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	for _, elem := range plan.Assignments.Elements() {
+		if sv, ok := elem.(types.String); ok && sv.ValueString() != "" {
+			if !assignGUIDRe.MatchString(sv.ValueString()) {
+				resp.Diagnostics.AddError("Invalid assignment group ID", fmt.Sprintf("Assignment group ID %q is not a valid GUID.", sv.ValueString()))
+				return
+			}
+		}
 	}
 
 	payload := graphDeviceConfigurationPolicy{
