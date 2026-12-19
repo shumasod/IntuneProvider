@@ -134,6 +134,12 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	validAutoModes := map[string]bool{"": true, "userDefined": true, "notifyDownload": true, "autoInstallAtMaintenanceTime": true, "autoInstallAndRebootAtMaintenanceTime": true, "autoInstallAndRebootAtScheduledTime": true, "autoInstallAndRebootWithoutEndUserControl": true, "windowsDefault": true}
+	if !data.AutomaticUpdateMode.IsNull() && !validAutoModes[data.AutomaticUpdateMode.ValueString()] {
+		resp.Diagnostics.AddError("Invalid automatic_update_mode", fmt.Sprintf("automatic_update_mode %q is not a valid value.", data.AutomaticUpdateMode.ValueString()))
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsUpdateRing
 	if err := r.client.Post(ctx, "/deviceManagement/deviceConfigurations", payload, &result); err != nil {
