@@ -107,6 +107,16 @@ func (r *DeviceGroupResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
+	validGroupTypes := map[string]bool{"DynamicMembership": true, "Unified": true}
+	for _, elem := range data.GroupTypes.Elements() {
+		if sv, ok := elem.(types.String); ok && sv.ValueString() != "" {
+			if !validGroupTypes[sv.ValueString()] {
+				resp.Diagnostics.AddError("Invalid group_type value", fmt.Sprintf("group type %q is invalid. Allowed: DynamicMembership, Unified.", sv.ValueString()))
+				return
+			}
+		}
+	}
+
 	var groupTypes []string
 	resp.Diagnostics.Append(data.GroupTypes.ElementsAs(ctx, &groupTypes, false)...)
 
