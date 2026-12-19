@@ -134,6 +134,11 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	if data.QualityUpdatesDeferralPeriod.ValueInt64() < 0 || data.QualityUpdatesDeferralPeriod.ValueInt64() > 30 {
+		resp.Diagnostics.AddError("Invalid quality_updates_deferral_period_days", "quality_updates_deferral_period_days must be between 0 and 30.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsUpdateRing
 	if err := r.client.Post(ctx, "/deviceManagement/deviceConfigurations", payload, &result); err != nil {
