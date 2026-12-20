@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -87,6 +88,12 @@ func (r *ConfigProfileAssignmentResource) Create(ctx context.Context, req resour
 	var data ConfigProfileAssignmentModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	profileIDGUIDRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !profileIDGUIDRe.MatchString(data.ProfileID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid profile_id", fmt.Sprintf("profile_id %q is not a valid GUID.", data.ProfileID.ValueString()))
 		return
 	}
 
