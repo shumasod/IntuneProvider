@@ -134,6 +134,11 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	if len(data.DisplayName.ValueString()) > 256 {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not exceed 256 characters.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsUpdateRing
 	if err := r.client.Post(ctx, "/deviceManagement/deviceConfigurations", payload, &result); err != nil {
