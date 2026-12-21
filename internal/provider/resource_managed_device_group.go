@@ -161,6 +161,11 @@ func (r *DeviceGroupResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
+	if len(data.DisplayName.ValueString()) > 256 {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not exceed 256 characters.")
+		return
+	}
+
 	payload := &graphGroup{
 		DisplayName:  data.DisplayName.ValueString(),
 		Description:  data.Description.ValueString(),
