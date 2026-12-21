@@ -189,6 +189,13 @@ func (r *WindowsAutopilotProfileResource) Update(ctx context.Context, req resour
 		return
 	}
 
+	if !data.DeviceType.IsNull() && data.DeviceType.ValueString() != "" {
+		if data.DeviceType.ValueString() != "windowsPc" && data.DeviceType.ValueString() != "holoLens" {
+			resp.Diagnostics.AddError("Invalid device_type", fmt.Sprintf("device_type %q is invalid. Allowed: windowsPc, holoLens.", data.DeviceType.ValueString()))
+			return
+		}
+	}
+
 	payload := r.toGraph(&data)
 	if err := r.client.Patch(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles/"+data.ID.ValueString(), payload); err != nil {
 		resp.Diagnostics.AddError("Update Autopilot Profile Error", err.Error())
