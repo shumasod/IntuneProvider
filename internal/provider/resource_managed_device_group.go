@@ -174,6 +174,11 @@ func (r *DeviceGroupResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
+	if !data.Description.IsNull() && len(data.Description.ValueString()) > 1024 {
+		resp.Diagnostics.AddError("Invalid description", "description must not exceed 1024 characters.")
+		return
+	}
+
 	payload := &graphGroup{
 		DisplayName:  data.DisplayName.ValueString(),
 		Description:  data.Description.ValueString(),
