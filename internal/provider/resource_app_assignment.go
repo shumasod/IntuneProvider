@@ -89,6 +89,11 @@ func (r *AppAssignmentResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
+	if data.AppID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid app_id", "app_id must not be empty.")
+		return
+	}
+
 	payload := &graphAppAssignment{
 		Intent: data.Intent.ValueString(),
 		Target: graphAssignmentTarget{
