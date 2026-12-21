@@ -194,6 +194,11 @@ func (r *DeviceCompliancePolicyResource) Create(ctx context.Context, req resourc
 		return
 	}
 
+	if len(plan.ODataType.ValueString()) > 200 {
+		resp.Diagnostics.AddError("Invalid odata_type", "odata_type must not exceed 200 characters.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphDeviceCompliancePolicy
