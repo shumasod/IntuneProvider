@@ -345,6 +345,11 @@ func (r *AppProtectionPolicyIOSResource) Update(ctx context.Context, req resourc
 		return
 	}
 
+	if !plan.MinimumRequiredOSVersion.IsNull() && len(plan.MinimumRequiredOSVersion.ValueString()) > 20 {
+		resp.Diagnostics.AddError("Invalid minimum_required_os_version", "minimum_required_os_version must not exceed 20 characters.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceAppManagement/iosManagedAppProtections/"+plan.ID.ValueString(), payload)
