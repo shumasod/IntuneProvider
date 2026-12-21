@@ -173,6 +173,12 @@ func (r *WindowsUpdateRingResource) Update(ctx context.Context, req resource.Upd
 		return
 	}
 
+	validNotifLevels := map[string]bool{"": true, "notConfigured": true, "defaultNotifications": true, "restartWarningsOnly": true, "disableAllNotifications": true}
+	if !data.UpdateNotificationLevel.IsNull() && !validNotifLevels[data.UpdateNotificationLevel.ValueString()] {
+		resp.Diagnostics.AddError("Invalid update_notification_level", fmt.Sprintf("update_notification_level %q is not a valid value.", data.UpdateNotificationLevel.ValueString()))
+		return
+	}
+
 	payload := r.toGraph(&data)
 	if err := r.client.Patch(ctx, "/deviceManagement/deviceConfigurations/"+data.ID.ValueString(), payload); err != nil {
 		resp.Diagnostics.AddError("Update Ring Update Error", err.Error())
