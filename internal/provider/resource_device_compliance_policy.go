@@ -194,6 +194,18 @@ func (r *DeviceCompliancePolicyResource) Create(ctx context.Context, req resourc
 		return
 	}
 
+	validActionTypes := map[string]bool{"block": true, "retire": true, "wipe": true, "notification": true, "pushNotification": true}
+	for _, elem := range plan.ScheduledActionConfigs.Elements() {
+		if obj, ok := elem.(types.Object); ok {
+			if at, ok := obj.Attributes()["action_type"].(types.String); ok {
+				if !validActionTypes[at.ValueString()] {
+					resp.Diagnostics.AddError("Invalid action_type", fmt.Sprintf("action_type %q is invalid. Allowed: block, retire, wipe, notification, pushNotification.", at.ValueString()))
+					return
+				}
+			}
+		}
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphDeviceCompliancePolicy
