@@ -86,6 +86,9 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
+	if method == http.MethodPost {
+		req.Header.Set("Prefer", "return=representation")
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
