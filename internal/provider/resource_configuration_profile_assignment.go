@@ -90,6 +90,12 @@ func (r *ConfigProfileAssignmentResource) Create(ctx context.Context, req resour
 		return
 	}
 
+	validIntents := map[string]bool{"required": true, "available": true, "uninstall": true}
+	if !data.Intent.IsNull() && data.Intent.ValueString() != "" && !validIntents[data.Intent.ValueString()] {
+		resp.Diagnostics.AddError("Invalid intent", fmt.Sprintf("intent %q is invalid. Allowed: required, available, uninstall.", data.Intent.ValueString()))
+		return
+	}
+
 	payload := &graphProfileAssignment{
 		Target: graphAssignmentTarget{
 			ODataType: "#microsoft.graph.groupAssignmentTarget",
