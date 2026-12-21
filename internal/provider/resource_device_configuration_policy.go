@@ -166,6 +166,11 @@ func (r *DeviceConfigurationPolicyResource) Create(ctx context.Context, req reso
 		return
 	}
 
+	if !plan.Description.IsNull() && len(plan.Description.ValueString()) > 1024 {
+		resp.Diagnostics.AddError("Invalid description", "description must not exceed 1024 characters.")
+		return
+	}
+
 	payload := graphDeviceConfigurationPolicy{
 		ODataType:   plan.ODataType.ValueString(),
 		DisplayName: plan.DisplayName.ValueString(),
