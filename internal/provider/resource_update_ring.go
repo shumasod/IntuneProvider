@@ -134,6 +134,12 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	validBusinessReady := map[string]bool{"": true, "userDefined": true, "all": true, "businessReadyOnly": true, "windowsInsiderBuildFast": true, "windowsInsiderBuildSlow": true, "windowsInsiderBuildRelease": true}
+	if !data.BusinessReadyUpdatesOnly.IsNull() && !validBusinessReady[data.BusinessReadyUpdatesOnly.ValueString()] {
+		resp.Diagnostics.AddError("Invalid business_ready_updates_only", fmt.Sprintf("business_ready_updates_only %q is not a valid value.", data.BusinessReadyUpdatesOnly.ValueString()))
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsUpdateRing
 	if err := r.client.Post(ctx, "/deviceManagement/deviceConfigurations", payload, &result); err != nil {
