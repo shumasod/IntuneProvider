@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -158,6 +159,15 @@ func (r *DeviceGroupResource) Update(ctx context.Context, req resource.UpdateReq
 	var data DeviceGroupModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.ContainsAny(data.MailNickname.ValueString(), " \t\n") {
+		resp.Diagnostics.AddError("Invalid mail_nickname", "mail_nickname must not contain spaces or whitespace characters.")
+		return
+	}
+	if len(data.MailNickname.ValueString()) > 64 {
+		resp.Diagnostics.AddError("Invalid mail_nickname", "mail_nickname must not exceed 64 characters.")
 		return
 	}
 
