@@ -343,6 +343,11 @@ func (r *AppProtectionPolicyAndroidResource) Update(ctx context.Context, req res
 		return
 	}
 
+	if plan.DisplayName.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not be empty.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceAppManagement/androidManagedAppProtections/"+plan.ID.ValueString(), payload)
