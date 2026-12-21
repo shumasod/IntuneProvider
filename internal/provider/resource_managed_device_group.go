@@ -107,6 +107,11 @@ func (r *DeviceGroupResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
+	if len(data.DisplayName.ValueString()) > 256 {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not exceed 256 characters.")
+		return
+	}
+
 	var groupTypes []string
 	resp.Diagnostics.Append(data.GroupTypes.ElementsAs(ctx, &groupTypes, false)...)
 
