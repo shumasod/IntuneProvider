@@ -273,6 +273,11 @@ func (r *AppProtectionPolicyIOSResource) Create(ctx context.Context, req resourc
 		return
 	}
 
+	if !plan.PinRequired.IsNull() && !plan.PinRequired.ValueBool() && !plan.MinimumPinLength.IsNull() && plan.MinimumPinLength.ValueInt64() > 0 {
+		resp.Diagnostics.AddError("Conflicting configuration", "minimum_pin_length should not be set when pin_required is false.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphIOSManagedAppProtection
