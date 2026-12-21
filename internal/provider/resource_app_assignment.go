@@ -89,6 +89,12 @@ func (r *AppAssignmentResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
+	validIntents := map[string]bool{"available": true, "required": true, "uninstall": true, "availableWithoutEnrollment": true}
+	if !validIntents[data.Intent.ValueString()] {
+		resp.Diagnostics.AddError("Invalid intent", fmt.Sprintf("intent %q is invalid. Allowed: available, required, uninstall, availableWithoutEnrollment.", data.Intent.ValueString()))
+		return
+	}
+
 	payload := &graphAppAssignment{
 		Intent: data.Intent.ValueString(),
 		Target: graphAssignmentTarget{
