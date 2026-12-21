@@ -107,6 +107,9 @@ func (r *DeviceGroupResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
+	if !data.Description.IsNull() && len(data.Description.ValueString()) > 1024 {
+		resp.Diagnostics.AddError("Invalid description", "description must not exceed 1024 characters.")
+		return
 	validGroupTypes := map[string]bool{"DynamicMembership": true, "Unified": true}
 	for _, elem := range data.GroupTypes.Elements() {
 		if sv, ok := elem.(types.String); ok && sv.ValueString() != "" {
