@@ -264,6 +264,17 @@ func (r *DeviceCompliancePolicyResource) Update(ctx context.Context, req resourc
 		return
 	}
 
+	for _, elem := range plan.ScheduledActionConfigs.Elements() {
+		if obj, ok := elem.(types.Object); ok {
+			if gph, ok := obj.Attributes()["grace_period_hours"].(types.Int64); ok {
+				if gph.ValueInt64() > 8760 {
+					resp.Diagnostics.AddError("Invalid grace_period_hours", fmt.Sprintf("grace_period_hours %d exceeds maximum of 8760 (1 year).", gph.ValueInt64()))
+					return
+				}
+			}
+		}
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceManagement/deviceCompliancePolicies/"+plan.ID.ValueString(), payload)
