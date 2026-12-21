@@ -189,6 +189,11 @@ func (r *WindowsAutopilotProfileResource) Update(ctx context.Context, req resour
 		return
 	}
 
+	if !data.Language.IsNull() && len(data.Language.ValueString()) > 10 {
+		resp.Diagnostics.AddError("Invalid language", "language code must not exceed 10 characters.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	if err := r.client.Patch(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles/"+data.ID.ValueString(), payload); err != nil {
 		resp.Diagnostics.AddError("Update Autopilot Profile Error", err.Error())
