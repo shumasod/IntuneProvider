@@ -113,6 +113,10 @@ func (d *DeviceCompliancePolicyDataSource) Read(ctx context.Context, req datasou
 
 	if !config.ID.IsNull() && config.ID.ValueString() != "" {
 		// Fetch by ID directly
+		if config.ID.ValueString() == "" {
+			resp.Diagnostics.AddError("Invalid ID", "id must not be an empty string when provided.")
+			return
+		}
 		err := d.client.Get(ctx, "/deviceManagement/deviceCompliancePolicies/"+config.ID.ValueString(), &policy)
 		if err != nil {
 			resp.Diagnostics.AddError("Failed to read device compliance policy by ID", err.Error())
