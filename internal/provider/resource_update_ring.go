@@ -134,6 +134,11 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	if !data.Description.IsNull() && len(data.Description.ValueString()) > 1024 {
+		resp.Diagnostics.AddError("Invalid description", "description must not exceed 1024 characters.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsUpdateRing
 	if err := r.client.Post(ctx, "/deviceManagement/deviceConfigurations", payload, &result); err != nil {
