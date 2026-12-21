@@ -64,6 +64,9 @@ func (c *Client) getAccessToken(ctx context.Context) (string, error) {
 
 // doRequest executes an HTTP request against the Graph API with authentication.
 func (c *Client) doRequest(ctx context.Context, method, path string, body interface{}) ([]byte, int, error) {
+	if len(path) > 1024 {
+		return nil, 0, fmt.Errorf("API path exceeds maximum length of 1024 characters")
+	}
 	token, err := c.getAccessToken(ctx)
 	if err != nil {
 		return nil, 0, err
