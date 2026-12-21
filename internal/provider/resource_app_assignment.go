@@ -89,6 +89,11 @@ func (r *AppAssignmentResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
+	if data.GroupID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid group_id", "group_id must not be empty.")
+		return
+	}
+
 	payload := &graphAppAssignment{
 		Intent: data.Intent.ValueString(),
 		Target: graphAssignmentTarget{
