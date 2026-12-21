@@ -270,6 +270,11 @@ func (r *AppProtectionPolicyAndroidResource) Create(ctx context.Context, req res
 		return
 	}
 
+	if plan.DisplayName.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not be empty.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphAndroidManagedAppProtection
