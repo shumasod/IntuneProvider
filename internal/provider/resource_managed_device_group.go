@@ -107,6 +107,11 @@ func (r *DeviceGroupResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
+	if data.GroupTypes.IsNull() == false && len(data.GroupTypes.Elements()) > 2 {
+		resp.Diagnostics.AddError("Invalid group_types", "group_types must not contain more than 2 elements.")
+		return
+	}
+
 	var groupTypes []string
 	resp.Diagnostics.Append(data.GroupTypes.ElementsAs(ctx, &groupTypes, false)...)
 
