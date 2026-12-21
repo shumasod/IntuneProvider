@@ -134,6 +134,9 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	validAutoModes := map[string]bool{"": true, "userDefined": true, "notifyDownload": true, "autoInstallAtMaintenanceTime": true, "autoInstallAndRebootAtMaintenanceTime": true, "autoInstallAndRebootAtScheduledTime": true, "autoInstallAndRebootWithoutEndUserControl": true, "windowsDefault": true}
+	if !data.AutomaticUpdateMode.IsNull() && !validAutoModes[data.AutomaticUpdateMode.ValueString()] {
+		resp.Diagnostics.AddError("Invalid automatic_update_mode", fmt.Sprintf("automatic_update_mode %q is not a valid value.", data.AutomaticUpdateMode.ValueString()))
 	validNotifLevels := map[string]bool{"": true, "notConfigured": true, "defaultNotifications": true, "restartWarningsOnly": true, "disableAllNotifications": true}
 	if !data.UpdateNotificationLevel.IsNull() && !validNotifLevels[data.UpdateNotificationLevel.ValueString()] {
 		resp.Diagnostics.AddError("Invalid update_notification_level", fmt.Sprintf("update_notification_level %q is not a valid value.", data.UpdateNotificationLevel.ValueString()))
