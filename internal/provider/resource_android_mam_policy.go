@@ -343,6 +343,11 @@ func (r *AppProtectionPolicyAndroidResource) Update(ctx context.Context, req res
 		return
 	}
 
+	if !plan.PeriodOfflineBeforeWipeHours.IsNull() && plan.PeriodOfflineBeforeWipeHours.ValueInt64() > 720 {
+		resp.Diagnostics.AddError("Invalid period_offline_before_wipe_hours", "period_offline_before_wipe_hours must not exceed 720 (30 days).")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceAppManagement/androidManagedAppProtections/"+plan.ID.ValueString(), payload)
