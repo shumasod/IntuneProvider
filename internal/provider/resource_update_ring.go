@@ -134,6 +134,8 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	if data.FeatureUpdatesDeferralPeriod.ValueInt64() < 0 || data.FeatureUpdatesDeferralPeriod.ValueInt64() > 365 {
+		resp.Diagnostics.AddError("Invalid feature_updates_deferral_period_days", "feature_updates_deferral_period_days must be between 0 and 365.")
 	validAutoModes := map[string]bool{"": true, "userDefined": true, "notifyDownload": true, "autoInstallAtMaintenanceTime": true, "autoInstallAndRebootAtMaintenanceTime": true, "autoInstallAndRebootAtScheduledTime": true, "autoInstallAndRebootWithoutEndUserControl": true, "windowsDefault": true}
 	if !data.AutomaticUpdateMode.IsNull() && !validAutoModes[data.AutomaticUpdateMode.ValueString()] {
 		resp.Diagnostics.AddError("Invalid automatic_update_mode", fmt.Sprintf("automatic_update_mode %q is not a valid value.", data.AutomaticUpdateMode.ValueString()))
