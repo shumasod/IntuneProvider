@@ -90,6 +90,11 @@ func (r *ConfigProfileAssignmentResource) Create(ctx context.Context, req resour
 		return
 	}
 
+	if data.ProfileID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid profile_id", "profile_id must not be empty.")
+		return
+	}
+
 	payload := &graphProfileAssignment{
 		Target: graphAssignmentTarget{
 			ODataType: "#microsoft.graph.groupAssignmentTarget",
