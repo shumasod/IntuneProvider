@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -121,6 +122,10 @@ func (d *DeviceCompliancePolicyDataSource) Read(ctx context.Context, req datasou
 	} else {
 		// Fetch by display name via $filter
 		displayName := config.DisplayName.ValueString()
+		if strings.Contains(displayName, "'") {
+			resp.Diagnostics.AddError("Invalid display_name", "display_name must not contain single quote characters.")
+			return
+		}
 		path := fmt.Sprintf("/deviceManagement/deviceCompliancePolicies?$filter=displayName eq '%s'", displayName)
 		var listResp graphCompliancePolicyListResponse
 		if err := d.client.Get(ctx, path, &listResp); err != nil {
