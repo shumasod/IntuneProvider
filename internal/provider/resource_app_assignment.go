@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -91,6 +92,14 @@ func (r *AppAssignmentResource) Create(ctx context.Context, req resource.CreateR
 
 	if data.GroupID.ValueString() == "" {
 		resp.Diagnostics.AddError("Invalid group_id", "group_id must not be empty.")
+	if data.AppID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid app_id", "app_id must not be empty.")
+	validIntents := map[string]bool{"available": true, "required": true, "uninstall": true, "availableWithoutEnrollment": true}
+	if !validIntents[data.Intent.ValueString()] {
+		resp.Diagnostics.AddError("Invalid intent", fmt.Sprintf("intent %q is invalid. Allowed: available, required, uninstall, availableWithoutEnrollment.", data.Intent.ValueString()))
+	appIDGUIDRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !appIDGUIDRe.MatchString(data.AppID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid app_id", fmt.Sprintf("app_id %q is not a valid GUID.", data.AppID.ValueString()))
 		return
 	}
 
