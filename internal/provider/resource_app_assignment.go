@@ -90,6 +90,8 @@ func (r *AppAssignmentResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
+	if data.AppID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid app_id", "app_id must not be empty.")
 	validIntents := map[string]bool{"available": true, "required": true, "uninstall": true, "availableWithoutEnrollment": true}
 	if !validIntents[data.Intent.ValueString()] {
 		resp.Diagnostics.AddError("Invalid intent", fmt.Sprintf("intent %q is invalid. Allowed: available, required, uninstall, availableWithoutEnrollment.", data.Intent.ValueString()))
