@@ -90,6 +90,8 @@ func (r *AppAssignmentResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
+	if data.GroupID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid group_id", "group_id must not be empty.")
 	if data.AppID.ValueString() == "" {
 		resp.Diagnostics.AddError("Invalid app_id", "app_id must not be empty.")
 	validIntents := map[string]bool{"available": true, "required": true, "uninstall": true, "availableWithoutEnrollment": true}
