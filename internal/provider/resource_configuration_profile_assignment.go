@@ -91,6 +91,8 @@ func (r *ConfigProfileAssignmentResource) Create(ctx context.Context, req resour
 		return
 	}
 
+	if data.GroupID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid group_id", "group_id must not be empty.")
 	if data.ProfileID.ValueString() == "" {
 		resp.Diagnostics.AddError("Invalid profile_id", "profile_id must not be empty.")
 	validIntents := map[string]bool{"required": true, "available": true, "uninstall": true}
