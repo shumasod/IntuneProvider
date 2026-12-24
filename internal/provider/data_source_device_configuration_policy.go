@@ -121,6 +121,10 @@ func (d *DeviceConfigurationPolicyDataSource) Read(ctx context.Context, req data
 	} else {
 		// Fetch by display name via $filter
 		displayName := config.DisplayName.ValueString()
+		if displayName == "" {
+			resp.Diagnostics.AddError("Invalid display_name", "display_name must not be empty when searching by name.")
+			return
+		}
 		path := fmt.Sprintf("/deviceManagement/deviceConfigurations?$filter=displayName eq '%s'", displayName)
 		var listResp graphDeviceConfigListResponse
 		if err := d.client.Get(ctx, path, &listResp); err != nil {
