@@ -91,6 +91,8 @@ func (r *ConfigProfileAssignmentResource) Create(ctx context.Context, req resour
 		return
 	}
 
+	if data.ProfileID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid profile_id", "profile_id must not be empty.")
 	validIntents := map[string]bool{"required": true, "available": true, "uninstall": true}
 	if !data.Intent.IsNull() && data.Intent.ValueString() != "" && !validIntents[data.Intent.ValueString()] {
 		resp.Diagnostics.AddError("Invalid intent", fmt.Sprintf("intent %q is invalid. Allowed: required, available, uninstall.", data.Intent.ValueString()))
