@@ -134,6 +134,8 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
+	if data.FeatureUpdatesDeferralPeriod.ValueInt64() < 0 || data.FeatureUpdatesDeferralPeriod.ValueInt64() > 365 {
+		resp.Diagnostics.AddError("Invalid feature_updates_deferral_period_days", "feature_updates_deferral_period_days must be between 0 and 365.")
 	if data.QualityUpdatesDeferralPeriod.ValueInt64() < 0 || data.QualityUpdatesDeferralPeriod.ValueInt64() > 30 {
 		resp.Diagnostics.AddError("Invalid quality_updates_deferral_period_days", "quality_updates_deferral_period_days must be between 0 and 30.")
 	if data.FeatureUpdatesDeferralPeriod.ValueInt64() < 0 || data.FeatureUpdatesDeferralPeriod.ValueInt64() > 365 {
