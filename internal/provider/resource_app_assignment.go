@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -86,6 +87,12 @@ func (r *AppAssignmentResource) Create(ctx context.Context, req resource.CreateR
 	var data AppAssignmentModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	appIDGUIDRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !appIDGUIDRe.MatchString(data.AppID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid app_id", fmt.Sprintf("app_id %q is not a valid GUID.", data.AppID.ValueString()))
 		return
 	}
 
