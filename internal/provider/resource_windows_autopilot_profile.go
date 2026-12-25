@@ -149,6 +149,11 @@ func (r *WindowsAutopilotProfileResource) Create(ctx context.Context, req resour
 		return
 	}
 
+	if !data.Description.IsNull() && len(data.Description.ValueString()) > 1024 {
+		resp.Diagnostics.AddError("Invalid description", "description must not exceed 1024 characters.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsAutopilotProfile
 	if err := r.client.Post(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles", payload, &result); err != nil {
