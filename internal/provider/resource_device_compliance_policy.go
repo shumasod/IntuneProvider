@@ -194,6 +194,11 @@ func (r *DeviceCompliancePolicyResource) Create(ctx context.Context, req resourc
 		return
 	}
 
+	if plan.ODataType.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid odata_type", "odata_type must not be empty.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphDeviceCompliancePolicy
