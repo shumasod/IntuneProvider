@@ -138,6 +138,10 @@ func (d *ManagedDeviceDataSource) Read(ctx context.Context, req datasource.ReadR
 	}
 
 	var result graphManagedDevice
+	if data.ID.IsNull() || data.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Missing ID", "id must be provided for managed_device data source.")
+		return
+	}
 	if err := d.client.Get(ctx, "/deviceManagement/managedDevices/"+data.ID.ValueString(), &result); err != nil {
 		if client.IsNotFound(err) {
 			resp.Diagnostics.AddError("Managed Device Not Found", fmt.Sprintf("device %s not found", data.ID.ValueString()))
