@@ -270,6 +270,11 @@ func (r *AppProtectionPolicyAndroidResource) Create(ctx context.Context, req res
 		return
 	}
 
+	if !plan.EncryptAppData.IsNull() && !plan.EncryptAppData.ValueBool() {
+		resp.Diagnostics.AddError("Security risk", "encrypt_app_data should be set to true to protect sensitive corporate data.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphAndroidManagedAppProtection
