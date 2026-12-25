@@ -166,6 +166,11 @@ func (r *DeviceConfigurationPolicyResource) Create(ctx context.Context, req reso
 		return
 	}
 
+	if plan.DisplayName.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not be empty.")
+		return
+	}
+
 	payload := graphDeviceConfigurationPolicy{
 		ODataType:   plan.ODataType.ValueString(),
 		DisplayName: plan.DisplayName.ValueString(),
