@@ -174,6 +174,11 @@ func (r *DeviceGroupResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
+	if data.DisplayName.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not be empty.")
+		return
+	}
+
 	payload := &graphGroup{
 		DisplayName:  data.DisplayName.ValueString(),
 		Description:  data.Description.ValueString(),
