@@ -270,6 +270,11 @@ func (r *AppProtectionPolicyAndroidResource) Create(ctx context.Context, req res
 		return
 	}
 
+	if !plan.MinimumRequiredOSVersion.IsNull() && len(plan.MinimumRequiredOSVersion.ValueString()) > 20 {
+		resp.Diagnostics.AddError("Invalid minimum_required_os_version", "minimum_required_os_version must not exceed 20 characters.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphAndroidManagedAppProtection
