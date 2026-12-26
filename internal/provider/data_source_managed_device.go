@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -138,6 +139,11 @@ func (d *ManagedDeviceDataSource) Read(ctx context.Context, req datasource.ReadR
 	}
 
 	var result graphManagedDevice
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	if id := data.ID.ValueString(); id != "" && !guidRe.MatchString(id) {
+		resp.Diagnostics.AddError("Invalid id format", fmt.Sprintf("id must be a valid GUID, got: %q", id))
+		return
+	}
 	if err := d.client.Get(ctx, "/deviceManagement/managedDevices/"+data.ID.ValueString(), &result); err != nil {
 		if client.IsNotFound(err) {
 			resp.Diagnostics.AddError("Managed Device Not Found", fmt.Sprintf("device %s not found", data.ID.ValueString()))
