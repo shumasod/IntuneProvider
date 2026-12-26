@@ -89,7 +89,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, 0, fmt.Errorf("HTTP request failed: %w", err)
+		return nil, 0, fmt.Errorf("HTTP request failed: %s", redactBearer(err.Error()))
 	}
 	defer resp.Body.Close()
 
@@ -168,4 +168,29 @@ func containsStr(s, substr string) bool {
 		}
 	}
 	return false
+}
+
+// redactBearer removes Bearer tokens from error messages to prevent credential leakage.
+func redactBearer(msg string) string {
+	const prefix = "Bearer "
+	start := 0
+	for {
+		pos := -1
+		for i := start; i <= len(msg)-len(prefix); i++ {
+			if msg[i:i+len(prefix)] == prefix {
+				pos = i
+				break
+			}
+		}
+		if pos < 0 {
+			break
+		}
+		end := pos + len(prefix)
+		for end < len(msg) && msg[end] != ' ' && msg[end] != '"' && msg[end] != '\n' {
+			end++
+		}
+		msg = msg[:pos+len(prefix)] + "[REDACTED]" + msg[end:]
+		start = pos + len(prefix) + len("[REDACTED]")
+	}
+	return msg
 }
