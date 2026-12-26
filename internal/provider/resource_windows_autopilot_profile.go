@@ -149,6 +149,11 @@ func (r *WindowsAutopilotProfileResource) Create(ctx context.Context, req resour
 		return
 	}
 
+	if len(data.DisplayName.ValueString()) > 256 {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not exceed 256 characters.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsAutopilotProfile
 	if err := r.client.Post(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles", payload, &result); err != nil {
