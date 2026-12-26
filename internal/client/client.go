@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
@@ -96,6 +97,13 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, resp.StatusCode, fmt.Errorf("failed to read response body: %w", err)
+	}
+
+	if resp.StatusCode < 400 && len(respBody) > 0 {
+		ct := resp.Header.Get("Content-Type")
+		if ct != "" && !strings.Contains(ct, "application/json") && !strings.Contains(ct, "text/plain") {
+			return nil, resp.StatusCode, fmt.Errorf("unexpected Content-Type %q from Graph API; expected application/json", ct)
+		}
 	}
 
 	if resp.StatusCode >= 400 {
