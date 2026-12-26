@@ -110,6 +110,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
 	}
+	if clientSecret != "" && clientID != "" && clientSecret == clientID {
+		resp.Diagnostics.AddError("Invalid client_secret", "client_secret must not be the same value as client_id.")
+	}
 	if resp.Diagnostics.HasError() {
 		return
 	}
