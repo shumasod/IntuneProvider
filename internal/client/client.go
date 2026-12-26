@@ -98,6 +98,13 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		return nil, resp.StatusCode, fmt.Errorf("failed to read response body: %w", err)
 	}
 
+	if resp.StatusCode == http.StatusBadRequest {
+		var graphErr GraphError
+		if jsonErr := json.Unmarshal(respBody, &graphErr); jsonErr == nil && graphErr.Error.Message != "" {
+			return nil, resp.StatusCode, fmt.Errorf("bad request (400): %s", graphErr.Error.Message)
+		}
+		return nil, resp.StatusCode, fmt.Errorf("bad request (400): check request payload and parameters")
+	}
 	if resp.StatusCode >= 400 {
 		var graphErr GraphError
 		if jsonErr := json.Unmarshal(respBody, &graphErr); jsonErr == nil && graphErr.Error.Code != "" {
