@@ -264,6 +264,11 @@ func (r *DeviceCompliancePolicyResource) Update(ctx context.Context, req resourc
 		return
 	}
 
+	if !plan.Description.IsNull() && len(plan.Description.ValueString()) > 1024 {
+		resp.Diagnostics.AddError("Invalid description", "description must not exceed 1024 characters.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceManagement/deviceCompliancePolicies/"+plan.ID.ValueString(), payload)
