@@ -149,6 +149,11 @@ func (r *WindowsAutopilotProfileResource) Create(ctx context.Context, req resour
 		return
 	}
 
+	if !data.Language.IsNull() && len(data.Language.ValueString()) > 10 {
+		resp.Diagnostics.AddError("Invalid language", "language code must not exceed 10 characters.")
+		return
+	}
+
 	payload := r.toGraph(&data)
 	var result graphWindowsAutopilotProfile
 	if err := r.client.Post(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles", payload, &result); err != nil {
