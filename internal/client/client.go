@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
@@ -39,6 +40,9 @@ type GraphError struct {
 
 // NewClient creates a new Graph API client using client credentials (service principal) authentication.
 func NewClient(tenantID, clientID, clientSecret string) (*Client, error) {
+	if !strings.HasPrefix(graphBaseURL, "https://") {
+		return nil, fmt.Errorf("security: graphBaseURL must use HTTPS, got: %q", graphBaseURL)
+	}
 	cred, err := azidentity.NewClientSecretCredential(tenantID, clientID, clientSecret, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Azure credential: %w", err)
