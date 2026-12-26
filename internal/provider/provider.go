@@ -110,6 +110,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
 	}
+	if clientSecret != "" && len(clientSecret) < 8 {
+		resp.Diagnostics.AddError("Invalid client_secret", "client_secret must be at least 8 characters long.")
+	}
 	if resp.Diagnostics.HasError() {
 		return
 	}
