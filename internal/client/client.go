@@ -98,6 +98,9 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		return nil, resp.StatusCode, fmt.Errorf("failed to read response body: %w", err)
 	}
 
+	if resp.StatusCode == 423 {
+		return nil, resp.StatusCode, fmt.Errorf("locked (423): the resource is locked and cannot be modified")
+	}
 	if resp.StatusCode >= 400 {
 		var graphErr GraphError
 		if jsonErr := json.Unmarshal(respBody, &graphErr); jsonErr == nil && graphErr.Error.Code != "" {
