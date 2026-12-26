@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -296,6 +297,11 @@ func (r *DeviceCompliancePolicyResource) Delete(ctx context.Context, req resourc
 }
 
 func (r *DeviceCompliancePolicyResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	if !guidRe.MatchString(req.ID) {
+		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected a valid GUID, got: %q", req.ID))
+		return
+	}
 	var state DeviceCompliancePolicyModel
 	state.ID = types.StringValue(req.ID)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
