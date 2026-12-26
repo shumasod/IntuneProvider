@@ -115,6 +115,9 @@ func (c *Client) Get(ctx context.Context, path string, result interface{}) error
 	if err != nil {
 		return err
 	}
+	if len(body) > 10<<20 {
+		return fmt.Errorf("response too large: %d bytes exceeds 10 MB limit", len(body))
+	}
 	return json.Unmarshal(body, result)
 }
 
