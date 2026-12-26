@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -378,6 +379,11 @@ func (r *AppProtectionPolicyAndroidResource) Delete(ctx context.Context, req res
 }
 
 func (r *AppProtectionPolicyAndroidResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	if !guidRe.MatchString(req.ID) {
+		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected a valid GUID, got: %q", req.ID))
+		return
+	}
 	var state AppProtectionPolicyAndroidModel
 	state.ID = types.StringValue(req.ID)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
