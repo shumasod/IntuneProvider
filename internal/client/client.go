@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
@@ -64,6 +65,9 @@ func (c *Client) getAccessToken(ctx context.Context) (string, error) {
 
 // doRequest executes an HTTP request against the Graph API with authentication.
 func (c *Client) doRequest(ctx context.Context, method, path string, body interface{}) ([]byte, int, error) {
+	if strings.Contains(path, "..") {
+		return nil, 0, fmt.Errorf("invalid API path: path traversal sequences are not allowed")
+	}
 	token, err := c.getAccessToken(ctx)
 	if err != nil {
 		return nil, 0, err
