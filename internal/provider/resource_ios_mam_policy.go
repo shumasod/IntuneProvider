@@ -273,6 +273,11 @@ func (r *AppProtectionPolicyIOSResource) Create(ctx context.Context, req resourc
 		return
 	}
 
+	if !plan.PeriodOfflineBeforeWipeHours.IsNull() && plan.PeriodOfflineBeforeWipeHours.ValueInt64() > 720 {
+		resp.Diagnostics.AddError("Invalid period_offline_before_wipe_hours", "period_offline_before_wipe_hours must not exceed 720 (30 days).")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphIOSManagedAppProtection
