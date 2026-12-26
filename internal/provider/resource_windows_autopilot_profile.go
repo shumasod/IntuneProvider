@@ -148,6 +148,10 @@ func (r *WindowsAutopilotProfileResource) Create(ctx context.Context, req resour
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if v := data.DeviceNameTemplate.ValueString(); len(v) > 15 {
+		resp.Diagnostics.AddError("device_name_template too long", fmt.Sprintf("Windows device name template max length is 15, got %d", len(v)))
+		return
+	}
 
 	payload := r.toGraph(&data)
 	var result graphWindowsAutopilotProfile
