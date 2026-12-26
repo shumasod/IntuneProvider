@@ -90,6 +90,11 @@ func (r *ConfigProfileAssignmentResource) Create(ctx context.Context, req resour
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+	if gid := data.GroupID.ValueString(); !guidRe.MatchString(gid) {
+		resp.Diagnostics.AddError("Invalid group_id", fmt.Sprintf("group_id must be a valid GUID, got: %q", gid))
+		return
+	}
 
 	if data.GroupID.ValueString() == "" {
 		resp.Diagnostics.AddError("Invalid group_id", "group_id must not be empty.")
