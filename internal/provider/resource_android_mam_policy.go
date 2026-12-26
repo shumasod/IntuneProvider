@@ -343,6 +343,11 @@ func (r *AppProtectionPolicyAndroidResource) Update(ctx context.Context, req res
 		return
 	}
 
+	if !plan.MinimumPinLength.IsNull() && (plan.MinimumPinLength.ValueInt64() < 4 || plan.MinimumPinLength.ValueInt64() > 16) {
+		resp.Diagnostics.AddError("Invalid minimum_pin_length", "minimum_pin_length must be between 4 and 16.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceAppManagement/androidManagedAppProtections/"+plan.ID.ValueString(), payload)
