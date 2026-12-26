@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"os"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/function"
@@ -103,6 +104,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 
 	if tenantID == "" {
 		resp.Diagnostics.AddError("Missing tenant_id", "tenant_id must be set in the provider block or via INTUNE_TENANT_ID.")
+	}
+	if strings.ContainsAny(tenantID, " \t\n\r") {
+		resp.Diagnostics.AddError("Invalid tenant_id", "tenant_id must not contain whitespace characters.")
 	}
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
