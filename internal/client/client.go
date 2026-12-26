@@ -69,6 +69,10 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		return nil, 0, err
 	}
 
+	if method == http.MethodPost && body == nil {
+		return nil, 0, fmt.Errorf("POST requests must include a request body")
+	}
+
 	var bodyReader io.Reader
 	if body != nil {
 		data, err := json.Marshal(body)
