@@ -194,6 +194,11 @@ func (r *DeviceCompliancePolicyResource) Create(ctx context.Context, req resourc
 		return
 	}
 
+	if !plan.Description.IsNull() && len(plan.Description.ValueString()) > 1024 {
+		resp.Diagnostics.AddError("Invalid description", "description must not exceed 1024 characters.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	var result graphDeviceCompliancePolicy
