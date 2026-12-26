@@ -136,11 +136,16 @@ func (c *Client) Patch(ctx context.Context, path string, payload interface{}) er
 	return err
 }
 
-// Delete performs a DELETE request.
+// Delete performs a DELETE request. Returns nil if the resource is not found (idempotent).
 func (c *Client) Delete(ctx context.Context, path string) error {
 	_, status, err := c.doRequest(ctx, http.MethodDelete, path, nil)
-	if err != nil && status != http.StatusNoContent {
-		return err
+	if err != nil {
+		if status == http.StatusNotFound {
+			return nil
+		}
+		if status != http.StatusNoContent {
+			return err
+		}
 	}
 	return nil
 }
