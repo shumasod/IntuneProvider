@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -112,6 +113,11 @@ func (d *DeviceConfigurationPolicyDataSource) Read(ctx context.Context, req data
 	var policy graphDeviceConfigurationPolicy
 
 	if !config.ID.IsNull() && config.ID.ValueString() != "" {
+		guidRe := regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+		if !guidRe.MatchString(config.ID.ValueString()) {
+			resp.Diagnostics.AddError("Invalid id format", fmt.Sprintf("id must be a valid GUID, got: %q", config.ID.ValueString()))
+			return
+		}
 		// Fetch by ID directly
 		err := d.client.Get(ctx, "/deviceManagement/deviceConfigurations/"+config.ID.ValueString(), &policy)
 		if err != nil {
