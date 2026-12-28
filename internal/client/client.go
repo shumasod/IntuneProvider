@@ -98,6 +98,9 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		return nil, resp.StatusCode, fmt.Errorf("failed to read response body: %w", err)
 	}
 
+	if resp.StatusCode == 501 {
+		return nil, resp.StatusCode, fmt.Errorf("not implemented (501): the server does not support the request method")
+	}
 	if resp.StatusCode >= 400 {
 		var graphErr GraphError
 		if jsonErr := json.Unmarshal(respBody, &graphErr); jsonErr == nil && graphErr.Error.Code != "" {
