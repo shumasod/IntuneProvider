@@ -104,6 +104,15 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if tenantID == "" {
 		resp.Diagnostics.AddError("Missing tenant_id", "tenant_id must be set in the provider block or via INTUNE_TENANT_ID.")
 	}
+	if len(tenantID) == 36 {
+		for i, c := range tenantID {
+			if i == 8 || i == 13 || i == 18 || i == 23 { continue }
+			if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+				resp.Diagnostics.AddError("Invalid tenant_id", fmt.Sprintf("tenant_id contains invalid character %q at position %d (must be lowercase hex).", c, i))
+				break
+			}
+		}
+	}
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
 	}
