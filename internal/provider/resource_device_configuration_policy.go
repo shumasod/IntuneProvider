@@ -285,6 +285,10 @@ func (r *DeviceConfigurationPolicyResource) Delete(ctx context.Context, req reso
 		return
 	}
 
+	if state.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty before deletion.")
+		return
+	}
 	err := r.client.Delete(ctx, "/deviceManagement/deviceConfigurations/"+state.ID.ValueString())
 	if err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Failed to delete device configuration policy", err.Error())
