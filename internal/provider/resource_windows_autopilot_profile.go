@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -167,6 +168,11 @@ func (r *WindowsAutopilotProfileResource) Read(ctx context.Context, req resource
 		return
 	}
 
+	guidRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !guidRe.MatchString(data.ID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id %q is not a valid GUID.", data.ID.ValueString()))
+		return
+	}
 	var result graphWindowsAutopilotProfile
 	err := r.client.Get(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles/"+data.ID.ValueString(), &result)
 	if err != nil {
