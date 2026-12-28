@@ -204,6 +204,10 @@ func (r *WindowsAutopilotProfileResource) Delete(ctx context.Context, req resour
 		return
 	}
 
+	if len(data.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters, got %d.", len(data.ID.ValueString())))
+		return
+	}
 	err := r.client.Delete(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles/"+data.ID.ValueString())
 	if err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete Autopilot Profile Error", err.Error())
