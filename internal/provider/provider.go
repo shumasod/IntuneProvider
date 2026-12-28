@@ -107,6 +107,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
 	}
+	if strings.ContainsAny(clientID, "{}") {
+		resp.Diagnostics.AddError("Invalid client_id", "client_id must not contain braces {}. Provide the GUID without surrounding braces.")
+	}
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
 	}
