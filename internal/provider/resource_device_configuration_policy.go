@@ -211,6 +211,10 @@ func (r *DeviceConfigurationPolicyResource) Read(ctx context.Context, req resour
 		return
 	}
 
+	if state.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty.")
+		return
+	}
 	var result graphDeviceConfigurationPolicy
 	err := r.client.Get(ctx, "/deviceManagement/deviceConfigurations/"+state.ID.ValueString(), &result)
 	if err != nil {
