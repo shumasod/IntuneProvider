@@ -169,6 +169,10 @@ func (r *WindowsUpdateRingResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 
+	if len(data.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters (GUID format), got %d.", len(data.ID.ValueString())))
+		return
+	}
 	var result graphWindowsUpdateRing
 	if err := r.client.Get(ctx, "/deviceManagement/deviceConfigurations/"+data.ID.ValueString(), &result); err != nil {
 		if client.IsNotFound(err) {
