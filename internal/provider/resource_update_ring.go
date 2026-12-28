@@ -188,6 +188,10 @@ func (r *WindowsUpdateRingResource) Delete(ctx context.Context, req resource.Del
 		return
 	}
 
+	if len(data.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters, got %d.", len(data.ID.ValueString())))
+		return
+	}
 	if err := r.client.Delete(ctx, "/deviceManagement/deviceConfigurations/"+data.ID.ValueString()); err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete Update Ring Error", err.Error())
 	}
