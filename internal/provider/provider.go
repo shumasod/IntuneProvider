@@ -107,6 +107,11 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
 	}
+	if len(clientID) == 36 {
+		if clientID[8] != '-' || clientID[13] != '-' || clientID[18] != '-' || clientID[23] != '-' {
+			resp.Diagnostics.AddError("Invalid client_id", "client_id has invalid GUID format: hyphens must be at positions 8, 13, 18, 23.")
+		}
+	}
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
 	}
