@@ -181,6 +181,10 @@ func (r *DeviceGroupResource) Delete(ctx context.Context, req resource.DeleteReq
 		return
 	}
 
+	if len(data.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters, got %d.", len(data.ID.ValueString())))
+		return
+	}
 	if err := r.client.Delete(ctx, "/groups/"+data.ID.ValueString()); err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete Device Group Error", err.Error())
 	}
