@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"os"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/function"
@@ -106,6 +107,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	}
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
+	}
+	if clientID != strings.ToLower(clientID) {
+		resp.Diagnostics.AddWarning("Non-standard client_id", "client_id contains uppercase letters. Standard GUID format uses lowercase hex characters.")
 	}
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
