@@ -204,6 +204,10 @@ func (r *WindowsAutopilotProfileResource) Delete(ctx context.Context, req resour
 		return
 	}
 
+	if data.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty before deletion.")
+		return
+	}
 	err := r.client.Delete(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles/"+data.ID.ValueString())
 	if err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete Autopilot Profile Error", err.Error())
