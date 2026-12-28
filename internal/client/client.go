@@ -98,6 +98,9 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		return nil, resp.StatusCode, fmt.Errorf("failed to read response body: %w", err)
 	}
 
+	if resp.StatusCode == 405 {
+		return nil, resp.StatusCode, fmt.Errorf("method not allowed (405): the HTTP method is not supported for this endpoint")
+	}
 	if resp.StatusCode >= 400 {
 		var graphErr GraphError
 		if jsonErr := json.Unmarshal(respBody, &graphErr); jsonErr == nil && graphErr.Error.Code != "" {
