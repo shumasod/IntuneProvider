@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -194,6 +195,11 @@ func (r *DeviceGroupResource) Delete(ctx context.Context, req resource.DeleteReq
 		return
 	}
 
+	guidRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !guidRe.MatchString(data.ID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id %q is not a valid GUID.", data.ID.ValueString()))
+		return
+	}
 	if err := r.client.Delete(ctx, "/groups/"+data.ID.ValueString()); err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete Device Group Error", err.Error())
 	}
