@@ -230,6 +230,10 @@ func (r *DeviceCompliancePolicyResource) Read(ctx context.Context, req resource.
 		return
 	}
 
+	if len(state.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters (GUID format), got %d.", len(state.ID.ValueString())))
+		return
+	}
 	var result graphDeviceCompliancePolicy
 	err := r.client.Get(ctx, "/deviceManagement/deviceCompliancePolicies/"+state.ID.ValueString(), &result)
 	if err != nil {
