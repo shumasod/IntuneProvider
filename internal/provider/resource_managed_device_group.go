@@ -149,6 +149,10 @@ func (r *DeviceGroupResource) Read(ctx context.Context, req resource.ReadRequest
 		return
 	}
 
+	if data.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty.")
+		return
+	}
 	var result graphGroup
 	if err := r.client.Get(ctx, "/groups/"+data.ID.ValueString(), &result); err != nil {
 		if client.IsNotFound(err) {
