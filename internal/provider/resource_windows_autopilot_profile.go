@@ -167,6 +167,10 @@ func (r *WindowsAutopilotProfileResource) Read(ctx context.Context, req resource
 		return
 	}
 
+	if data.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty.")
+		return
+	}
 	var result graphWindowsAutopilotProfile
 	err := r.client.Get(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles/"+data.ID.ValueString(), &result)
 	if err != nil {
