@@ -98,6 +98,9 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 		return nil, resp.StatusCode, fmt.Errorf("failed to read response body: %w", err)
 	}
 
+	if resp.StatusCode == 413 {
+		return nil, resp.StatusCode, fmt.Errorf("payload too large (413): the request body exceeds the server's maximum allowed size")
+	}
 	if resp.StatusCode >= 400 {
 		var graphErr GraphError
 		if jsonErr := json.Unmarshal(respBody, &graphErr); jsonErr == nil && graphErr.Error.Code != "" {
