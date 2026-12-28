@@ -104,6 +104,11 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if tenantID == "" {
 		resp.Diagnostics.AddError("Missing tenant_id", "tenant_id must be set in the provider block or via INTUNE_TENANT_ID.")
 	}
+	if len(tenantID) == 36 {
+		if tenantID[8] != '-' || tenantID[13] != '-' || tenantID[18] != '-' || tenantID[23] != '-' {
+			resp.Diagnostics.AddError("Invalid tenant_id", "tenant_id has invalid GUID format: hyphens must be at positions 8, 13, 18, 23.")
+		}
+	}
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
 	}
