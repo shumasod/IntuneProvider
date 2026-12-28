@@ -167,6 +167,10 @@ func (r *WindowsAutopilotProfileResource) Read(ctx context.Context, req resource
 		return
 	}
 
+	if len(data.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters (GUID format), got %d.", len(data.ID.ValueString())))
+		return
+	}
 	var result graphWindowsAutopilotProfile
 	err := r.client.Get(ctx, "/deviceManagement/windowsAutopilotDeploymentProfiles/"+data.ID.ValueString(), &result)
 	if err != nil {
