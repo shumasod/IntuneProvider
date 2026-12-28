@@ -345,6 +345,11 @@ func (r *AppProtectionPolicyIOSResource) Update(ctx context.Context, req resourc
 		return
 	}
 
+	if plan.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty for Update.")
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceAppManagement/iosManagedAppProtections/"+plan.ID.ValueString(), payload)
