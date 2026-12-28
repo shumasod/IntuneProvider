@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -261,6 +262,12 @@ func (r *DeviceCompliancePolicyResource) Update(ctx context.Context, req resourc
 	var plan DeviceCompliancePolicyModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	guidRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !guidRe.MatchString(plan.ID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id %q is not a valid GUID.", plan.ID.ValueString()))
 		return
 	}
 
