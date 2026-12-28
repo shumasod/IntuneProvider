@@ -3,6 +3,12 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
+	"strings"
+	"strings"
+	"strings"
+	"strings"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -261,6 +267,11 @@ func (r *DeviceCompliancePolicyResource) Update(ctx context.Context, req resourc
 	var plan DeviceCompliancePolicyModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.HasPrefix(plan.DisplayName.ValueString(), " ") {
+		resp.Diagnostics.AddError("Invalid display_name", "display_name must not have leading spaces.")
 		return
 	}
 
