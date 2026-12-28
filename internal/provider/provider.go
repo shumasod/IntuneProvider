@@ -107,6 +107,15 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	if clientID == "" {
 		resp.Diagnostics.AddError("Missing client_id", "client_id must be set in the provider block or via INTUNE_CLIENT_ID.")
 	}
+	if len(clientID) == 36 {
+		for i, c := range clientID {
+			if i == 8 || i == 13 || i == 18 || i == 23 { continue }
+			if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+				resp.Diagnostics.AddError("Invalid client_id", fmt.Sprintf("client_id contains invalid character %q at position %d (must be lowercase hex).", c, i))
+				break
+			}
+		}
+	}
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
 	}
