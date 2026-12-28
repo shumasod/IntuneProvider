@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"os"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/function"
@@ -109,6 +110,9 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	}
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
+	}
+	if strings.TrimSpace(clientSecret) == "" && clientSecret != "" {
+		resp.Diagnostics.AddError("Invalid client_secret", "client_secret must not consist only of whitespace characters.")
 	}
 	if resp.Diagnostics.HasError() {
 		return
