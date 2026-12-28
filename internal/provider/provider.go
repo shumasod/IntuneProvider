@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"os"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/function"
@@ -109,6 +110,13 @@ func (p *IntuneProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	}
 	if clientSecret == "" {
 		resp.Diagnostics.AddError("Missing client_secret", "client_secret must be set in the provider block or via INTUNE_CLIENT_SECRET.")
+	}
+	weakSecrets := []string{"password", "secret", "123456", "changeme", "placeholder"}
+	for _, w := range weakSecrets {
+		if strings.EqualFold(clientSecret, w) {
+			resp.Diagnostics.AddError("Weak client_secret", fmt.Sprintf("client_secret appears to be a placeholder or weak value: %q.", w))
+			break
+		}
 	}
 	if resp.Diagnostics.HasError() {
 		return
