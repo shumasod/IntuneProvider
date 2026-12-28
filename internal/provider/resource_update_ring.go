@@ -205,6 +205,10 @@ func (r *WindowsUpdateRingResource) Delete(ctx context.Context, req resource.Del
 		return
 	}
 
+	if data.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty before deletion.")
+		return
+	}
 	if err := r.client.Delete(ctx, "/deviceManagement/deviceConfigurations/"+data.ID.ValueString()); err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Delete Update Ring Error", err.Error())
 	}
