@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -285,6 +286,11 @@ func (r *DeviceConfigurationPolicyResource) Delete(ctx context.Context, req reso
 		return
 	}
 
+	guidRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !guidRe.MatchString(state.ID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id %q is not a valid GUID.", state.ID.ValueString()))
+		return
+	}
 	err := r.client.Delete(ctx, "/deviceManagement/deviceConfigurations/"+state.ID.ValueString())
 	if err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Failed to delete device configuration policy", err.Error())
