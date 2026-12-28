@@ -303,6 +303,10 @@ func (r *AppProtectionPolicyAndroidResource) Read(ctx context.Context, req resou
 		return
 	}
 
+	if len(state.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters (GUID format), got %d.", len(state.ID.ValueString())))
+		return
+	}
 	var result graphAndroidManagedAppProtection
 	err := r.client.Get(ctx, "/deviceAppManagement/androidManagedAppProtections/"+state.ID.ValueString(), &result)
 	if err != nil {
