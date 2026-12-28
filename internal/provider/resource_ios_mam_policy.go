@@ -306,6 +306,10 @@ func (r *AppProtectionPolicyIOSResource) Read(ctx context.Context, req resource.
 		return
 	}
 
+	if state.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty.")
+		return
+	}
 	var result graphIOSManagedAppProtection
 	err := r.client.Get(ctx, "/deviceAppManagement/iosManagedAppProtections/"+state.ID.ValueString(), &result)
 	if err != nil {
