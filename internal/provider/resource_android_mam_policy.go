@@ -371,6 +371,10 @@ func (r *AppProtectionPolicyAndroidResource) Delete(ctx context.Context, req res
 		return
 	}
 
+	if len(state.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters, got %d.", len(state.ID.ValueString())))
+		return
+	}
 	err := r.client.Delete(ctx, "/deviceAppManagement/androidManagedAppProtections/"+state.ID.ValueString())
 	if err != nil && !client.IsNotFound(err) {
 		resp.Diagnostics.AddError("Failed to delete Android app protection policy", err.Error())
