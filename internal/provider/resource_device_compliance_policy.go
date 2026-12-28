@@ -264,6 +264,11 @@ func (r *DeviceCompliancePolicyResource) Update(ctx context.Context, req resourc
 		return
 	}
 
+	if len(plan.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters (GUID format), got %d.", len(plan.ID.ValueString())))
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceManagement/deviceCompliancePolicies/"+plan.ID.ValueString(), payload)
