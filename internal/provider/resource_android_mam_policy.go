@@ -343,6 +343,11 @@ func (r *AppProtectionPolicyAndroidResource) Update(ctx context.Context, req res
 		return
 	}
 
+	if len(plan.ID.ValueString()) != 36 {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id must be exactly 36 characters (GUID format), got %d.", len(plan.ID.ValueString())))
+		return
+	}
+
 	payload := r.buildPayload(plan)
 
 	err := r.client.Patch(ctx, "/deviceAppManagement/androidManagedAppProtections/"+plan.ID.ValueString(), payload)
