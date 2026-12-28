@@ -169,6 +169,10 @@ func (r *WindowsUpdateRingResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 
+	if data.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty.")
+		return
+	}
 	var result graphWindowsUpdateRing
 	if err := r.client.Get(ctx, "/deviceManagement/deviceConfigurations/"+data.ID.ValueString(), &result); err != nil {
 		if client.IsNotFound(err) {
