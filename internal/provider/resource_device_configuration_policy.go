@@ -246,6 +246,11 @@ func (r *DeviceConfigurationPolicyResource) Update(ctx context.Context, req reso
 		return
 	}
 
+	if plan.ID.ValueString() == "" {
+		resp.Diagnostics.AddError("Invalid ID", "id must not be empty for Update.")
+		return
+	}
+
 	payload := graphDeviceConfigurationPolicy{
 		ODataType:   plan.ODataType.ValueString(),
 		DisplayName: plan.DisplayName.ValueString(),
