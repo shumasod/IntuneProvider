@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -306,6 +307,11 @@ func (r *AppProtectionPolicyIOSResource) Read(ctx context.Context, req resource.
 		return
 	}
 
+	guidRe := regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	if !guidRe.MatchString(state.ID.ValueString()) {
+		resp.Diagnostics.AddError("Invalid ID", fmt.Sprintf("id %q is not a valid GUID.", state.ID.ValueString()))
+		return
+	}
 	var result graphIOSManagedAppProtection
 	err := r.client.Get(ctx, "/deviceAppManagement/iosManagedAppProtections/"+state.ID.ValueString(), &result)
 	if err != nil {
