@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -261,6 +262,11 @@ func (r *DeviceCompliancePolicyResource) Update(ctx context.Context, req resourc
 	var plan DeviceCompliancePolicyModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if len(plan.DisplayName.ValueString()) < 1 {
+		resp.Diagnostics.AddError("Validation Error", "display_name must be at least 1 character")
 		return
 	}
 
