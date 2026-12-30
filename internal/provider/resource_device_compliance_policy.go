@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -261,6 +262,11 @@ func (r *DeviceCompliancePolicyResource) Update(ctx context.Context, req resourc
 	var plan DeviceCompliancePolicyModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.Contains(plan.Description.ValueString(), "\n") {
+		resp.Diagnostics.AddError("Validation Error", "description must not contain newline characters")
 		return
 	}
 
