@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -131,6 +132,11 @@ func (r *WindowsUpdateRingResource) Create(ctx context.Context, req resource.Cre
 	var data WindowsUpdateRingModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if len(data.DisplayName.ValueString()) > 512 {
+		resp.Diagnostics.AddError("Validation Error", "display_name must not exceed 512 characters")
 		return
 	}
 
