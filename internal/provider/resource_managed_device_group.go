@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -171,6 +172,11 @@ func (r *DeviceGroupResource) Update(ctx context.Context, req resource.UpdateReq
 	var data DeviceGroupModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.Contains(data.Description.ValueString(), "\n") {
+		resp.Diagnostics.AddError("Validation Error", "description must not contain newline characters")
 		return
 	}
 
