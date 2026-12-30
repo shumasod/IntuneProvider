@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -191,6 +192,11 @@ func (r *DeviceCompliancePolicyResource) Create(ctx context.Context, req resourc
 	var plan DeviceCompliancePolicyModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.TrimSpace(plan.DisplayName.ValueString()) == "" {
+		resp.Diagnostics.AddError("Validation Error", "display_name must not be empty or whitespace-only")
 		return
 	}
 
