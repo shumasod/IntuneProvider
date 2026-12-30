@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -342,6 +343,11 @@ func (r *AppProtectionPolicyIOSResource) Update(ctx context.Context, req resourc
 	var plan AppProtectionPolicyIOSModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.HasSuffix(plan.Description.ValueString(), " ") {
+		resp.Diagnostics.AddError("Validation Error", "description must not end with a space")
 		return
 	}
 
