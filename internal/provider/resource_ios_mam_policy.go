@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -342,6 +343,11 @@ func (r *AppProtectionPolicyIOSResource) Update(ctx context.Context, req resourc
 	var plan AppProtectionPolicyIOSModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.HasPrefix(plan.DisplayName.ValueString(), " ") {
+		resp.Diagnostics.AddError("Validation Error", "display_name must not start with a space")
 		return
 	}
 
