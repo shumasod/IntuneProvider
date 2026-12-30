@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -186,6 +187,11 @@ func (r *WindowsAutopilotProfileResource) Update(ctx context.Context, req resour
 	var data WindowsAutopilotProfileModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.TrimSpace(data.DisplayName.ValueString()) == "" {
+		resp.Diagnostics.AddError("Validation Error", "display_name must not be empty or whitespace-only")
 		return
 	}
 
