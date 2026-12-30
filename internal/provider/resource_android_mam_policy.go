@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -267,6 +268,11 @@ func (r *AppProtectionPolicyAndroidResource) Create(ctx context.Context, req res
 	var plan AppProtectionPolicyAndroidModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.HasSuffix(plan.DisplayName.ValueString(), " ") {
+		resp.Diagnostics.AddError("Validation Error", "display_name must not end with a space")
 		return
 	}
 
