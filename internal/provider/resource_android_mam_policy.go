@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -340,6 +341,11 @@ func (r *AppProtectionPolicyAndroidResource) Update(ctx context.Context, req res
 	var plan AppProtectionPolicyAndroidModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if strings.HasPrefix(plan.Description.ValueString(), " ") {
+		resp.Diagnostics.AddError("Validation Error", "description must not start with a space")
 		return
 	}
 
