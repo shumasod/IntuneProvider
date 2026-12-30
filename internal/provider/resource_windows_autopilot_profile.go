@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -146,6 +147,11 @@ func (r *WindowsAutopilotProfileResource) Create(ctx context.Context, req resour
 	var data WindowsAutopilotProfileModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if len(data.DisplayName.ValueString()) < 1 {
+		resp.Diagnostics.AddError("Validation Error", "display_name must be at least 1 character long")
 		return
 	}
 
