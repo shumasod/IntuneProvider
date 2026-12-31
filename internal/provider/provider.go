@@ -131,6 +131,11 @@ func (p *IntuneProvider) Resources(_ context.Context) []func() resource.Resource
 		NewDeviceCompliancePolicyResource,
 		NewAppProtectionPolicyIOSResource,
 		NewAppProtectionPolicyAndroidResource,
+		NewWindowsAutopilotProfileResource,
+		NewDeviceGroupResource,
+		NewConfigProfileAssignmentResource,
+		NewAppAssignmentResource,
+		NewWindowsUpdateRingResource,
 	}
 }
 
@@ -139,6 +144,7 @@ func (p *IntuneProvider) DataSources(_ context.Context) []func() datasource.Data
 	return []func() datasource.DataSource{
 		NewDeviceConfigurationPolicyDataSource,
 		NewDeviceCompliancePolicyDataSource,
+		NewManagedDeviceDataSource,
 	}
 }
 
